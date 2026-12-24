@@ -12,9 +12,9 @@
 ## 👥 Anggota Kelompok
 | Nama | NIM |
 | :--- | :--- |
-| *(Isi Nama Anggota 1)* | *(Isi NIM)* |
-| *(Isi Nama Anggota 2)* | *(Isi NIM)* |
-| *(Isi Nama Anggota 3)* | *(Isi NIM)* |
+| *(Zahra Salim)* | *(123430033)* |
+| *( Muhammad Raffi Adh dhuha)* | *(123430023)* |
+| *(Geofany Sinambela)* | *(123430014)* |
 
 ---
 
