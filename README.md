@@ -19,7 +19,7 @@
 ---
 
 ## 📌 Pendahuluan
-Sistem ini merupakan implementasi **ROS2** terintegrasi **ESP32 DevKit V1** untuk memantau **bukaan pintu** dan **suhu ruangan** secara *real-time* pada ruang rawat inap / penyimpanan obat rumah sakit.
+Sistem ini merupakan implementasi **ROS2** yang terintegrasi dengan mikrokontroler **ESP32 DevKit V1** untuk memantau **bukaan pintu** dan **suhu ruangan** secara *real-time* pada ruang rawat inap / penyimpanan obat rumah sakit.
 
 **Keunggulan & Fitur Utama:**
 - **Monitoring Multi-Sensor:** Ultrasonik **HC-SR04** (jarak bukaan pintu `≤ 25,0 cm` dengan *median filter* 3 sampel) dan **DHT22** (suhu ruang rawat inap mengacu **Permenkes No. 40 Tahun 2022: 22,0 – 26,0 °C / 24 ± 2 °C**).
@@ -62,6 +62,7 @@ Sistem ini merupakan implementasi **ROS2** terintegrasi **ESP32 DevKit V1** untu
 | 6 | Resistor `220 Ω – 1 kΩ` (untuk LED) | 3 |
 | 7 | Breadboard, kabel jumper, kabel Micro-USB data | Secukupnya |
 | 8 | PC Windows + Python + PIXI + ROS2 | 1 |
+| 9 | Kabel jumper | 12 |
 
 *(Opsional tapi disarankan: pembagi tegangan `1 kΩ + 2 kΩ` pada jalur `ECHO` HC-SR04 untuk menurunkan sinyal 5V ke ~3,3V agar pin ESP32 lebih aman.)*
 
