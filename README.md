@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="header.png" alt="Smart Room &amp; Medicine Cabinet Monitor Banner" width="90%">
+  <img src="docs/header.png" alt="Smart Room &amp; Medicine Cabinet Monitor Banner" width="90%">
 </p>
 
 <h1 align="center">🤖 ROS2 + ESP32 Smart Room &amp; Medicine Cabinet Monitoring System</h1>
@@ -32,7 +32,7 @@ Sistem ini merupakan implementasi **ROS2** yang terintegrasi dengan mikrokontrol
 ## 🧩 Diagram Blok Sistem
 
 <p align="center">
-  <img src="diagramblok.png" alt="Diagram Blok Sistem" width="92%">
+  <img src="docs/diagramblok.png" alt="Diagram Blok Sistem" width="92%">
 </p>
 
 ---
@@ -131,7 +131,7 @@ Sistem ini merupakan implementasi **ROS2** yang terintegrasi dengan mikrokontrol
    └── README.md
    ```
    <p align="center">
-     <img src="tree_folder.png" alt="Tree Folder Package" width="75%">
+     <img src="docs/tree_folder.png" alt="Tree Folder Package" width="75%">
    </p>
 
 5. **Tambahkan `entry_points` di `setup.py`:**
