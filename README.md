@@ -322,7 +322,7 @@ rqt_graph
 Pastikan opsi **Nodes/Topics (active)** terpilih dan klik tombol *Refresh*, sehingga terlihat jelas node `/cabinet_publisher` ⟶ topik `/cabinet_door_topic` ⟶ node `/cabinet_subscriber`.
 
 <p align="center">
-  <img src="rqt_graph.png" alt="RQT Graph ROS2" width="90%">
+  <img src="docs/rqt_graph.png" alt="RQT Graph ROS2" width="90%">
 </p>
 
 ### 9 — Menghentikan Node
@@ -334,13 +334,13 @@ Pastikan opsi **Nodes/Topics (active)** terpilih dan klik tombol *Refresh*, sehi
 
 ### 1. Skema Rangkaian (Fritzing)
 <p align="center">
-  <img src="fritzing_smart_room_monitor.png" alt="Skema Rangkaian Fritzing" width="92%">
+  <img src="docs/fritzing_smart_room_monitor.png" alt="Skema Rangkaian Fritzing" width="92%">
 </p>
 
 <<<<<<< HEAD
 ### 2. Output Serial Monitor Arduino IDE (`115200 baud`)
 <p align="center">
-  <img src="output_arduino.png" alt="Output Serial Monitor Arduino IDE" width="85%">
+  <img src="docs/output_arduino.png" alt="Output Serial Monitor Arduino IDE" width="85%">
 </p>
 =======
 | Nama | NIM | Peran |
@@ -352,12 +352,12 @@ Pastikan opsi **Nodes/Topics (active)** terpilih dan klik tombol *Refresh*, sehi
 
 ### 3. Output Terminal ROS2 Publisher (`cabinet_publisher`)
 <p align="center">
-  <img src="output_publisher.png" alt="Output ROS2 Publisher" width="90%">
+  <img src="docs/output_publisher.png" alt="Output ROS2 Publisher" width="90%">
 </p>
 
 ### 4. Output Terminal ROS2 Subscriber (`cabinet_subscriber`)
 <p align="center">
-  <img src="output_subscriber.png" alt="Output ROS2 Subscriber" width="90%">
+  <img src="docs/output_subscriber.png" alt="Output ROS2 Subscriber" width="90%">
 </p>
 
 ### 5. Video Demo Sistem
