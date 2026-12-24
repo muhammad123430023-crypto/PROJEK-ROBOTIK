@@ -459,6 +459,7 @@ Skema Fritzing ini menggambarkan rancangan perangkat keras **Smart Room Monitor*
    - *Solusi:* Gunakan **median filter 3 sampel**, kembalikan `-1.0` saat sensor gagal baca (`statusCode = 4` / `ERROR SENSOR`), kontrol buzzer & 3 LED secara **non-blocking (`millis()`)**, dan pisahkan pembacaan `DHT22` (16-bit *signed-magnitude*) dengan jeda ketat minimal 2 detik.
 
 **Referensi**
+
 [1]. S. Supriyanto and N. D. Setiawan, "Rancang Bangun Sistem Real-Time Monitoring Suhu dan Kelembaban Menggunakan ESP32," ELKOM, vol. 18, no. 1, 2024. DOI: 10.51903/elkom.v18i1.3064.
 
 [2]. A. I. Bakti, M. A. Laoh, H. I. R. Mosey, Jumriadi, M. M. Lumembang, and V. A. Suoth, "Sistem Monitoring Suhu dan Kelembaban dan Kadar CO2 di Udara Berbasis Internet of Things," Jurnal MIPA, vol. 13, no. 2, 2024. DOI: 10.35799/jm.v13i2.56234.
