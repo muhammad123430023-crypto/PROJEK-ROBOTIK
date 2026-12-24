@@ -458,6 +458,13 @@ Skema Fritzing ini menggambarkan rancangan perangkat keras **Smart Room Monitor*
    - *Kendala:* Pembacaan gagal/timeout HC-SR04 yang awalnya diubah ke `0 cm` serta DHT yang gagal dibaca berpotensi memicu status palsu `AMAN`, dan `delay()` panjang memperlambat respons sensor.
    - *Solusi:* Gunakan **median filter 3 sampel**, kembalikan `-1.0` saat sensor gagal baca (`statusCode = 4` / `ERROR SENSOR`), kontrol buzzer & 3 LED secara **non-blocking (`millis()`)**, dan pisahkan pembacaan `DHT22` (16-bit *signed-magnitude*) dengan jeda ketat minimal 2 detik.
 
+**Kesimpulan**
+1. Sistem berhasil dirancang untuk memantau suhu dan kelembapan ruang rawat inap serta kondisi pintu lemari obat menggunakan ESP32 dan sensor.
+2. Sistem menggunakan buzzer dan tiga LED sebagai peringatan multimodal berbasis audio-visual yang ramah bagi penyandang tuli.
+3. Integrasi ROS2 memungkinkan data sensor dikirim dan dipantau melalui mekanisme Publisher dan Subscriber.
+4. Sistem memiliki lima status, yaitu AMAN, pintu terbuka, suhu abnormal, kritis, dan error sensor.
+5. Secara keseluruhan, sistem ini dirancang untuk membantu petugas rumah sakit memantau kondisi ruang rawat inap dan penyimpanan obat serta memberikan peringatan ketika terjadi kondisi yang memerlukan perhatian.
+
 **Referensi**
 
 [1]. S. Supriyanto and N. D. Setiawan, "Rancang Bangun Sistem Real-Time Monitoring Suhu dan Kelembaban Menggunakan ESP32," ELKOM, vol. 18, no. 1, 2024. DOI: 10.51903/elkom.v18i1.3064.
