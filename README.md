@@ -21,6 +21,32 @@
 ## 📌 Pendahuluan
 Sistem ini merupakan implementasi **ROS2** yang terintegrasi dengan mikrokontroler **ESP32 DevKit V1** untuk memantau **bukaan pintu** dan **suhu ruangan** secara *real-time* pada ruang rawat inap / penyimpanan obat rumah sakit.
 
+**Latar Belakang**
+
+Pemantauan kondisi lingkungan dan akses penyimpanan obat menjadi aspek penting dalam operasional ruang rawat inap rumah sakit untuk menjaga keselamatan pasien serta kualitas sediaan farmasi. Kondisi suhu dan kelembapan yang tidak terpantau dapat memengaruhi stabilitas penyimpanan obat, sehingga diperlukan sistem pemantauan secara berkala dan berkelanjutan. Permenkes RI Nomor 40 Tahun 2022 mencantumkan persyaratan temperatur 24 ± 2 °C pada ruang pos perawat. Implementasi sistem monitoring berbasis ESP32 dan sensor DHT22 telah diteliti untuk memperoleh data suhu dan kelembapan secara real-time serta mendukung pengawasan kondisi lingkungan [1]–[3], [6], [11].
+
+Selain kondisi lingkungan, pengawasan akses lemari obat juga diperlukan untuk mengetahui perubahan posisi pintu dan aktivitas pembukaan lemari. Penelitian mengenai sistem lemari obat berbasis IoT menunjukkan bahwa integrasi ESP32 dan sensor ultrasonik HC-SR04 dapat dimanfaatkan untuk mendukung pemantauan serta pengamanan penyimpanan obat [4], [7]. Keandalan pembacaan sensor ultrasonik juga perlu diperhatikan karena hasil pengukuran dapat dipengaruhi oleh gangguan sinyal dan ketidakstabilan pembacaan. Penggunaan metode penyaringan data menjadi salah satu pendekatan untuk mengurangi noise dan memperoleh hasil pengukuran yang lebih stabil [5].
+
+Di samping pemantauan sensor, sistem peringatan perlu mempertimbangkan aksesibilitas pengguna. Penggunaan notifikasi yang hanya mengandalkan suara berpotensi membatasi penerimaan informasi oleh individu dengan gangguan pendengaran. Penelitian mengenai teknologi peringatan bagi penyandang tuli menunjukkan pentingnya penyediaan mekanisme peringatan alternatif, termasuk indikator visual dan perangkat getaran [8], [9]. Oleh karena itu, kombinasi buzzer dan tiga LED indikator dapat diterapkan sebagai mekanisme peringatan audio-visual agar informasi kondisi sistem lebih mudah dikenali oleh pengguna.
+
+Berdasarkan kebutuhan tersebut, proyek mata kuliah Robotika Medis (BM25-41203) ini mengembangkan ROS2 + ESP32 Smart Room & Medicine Cabinet Monitoring System. Sistem mengintegrasikan sensor HC-SR04 dengan metode median filter untuk mendeteksi kondisi pintu lemari obat dan sensor DHT22 untuk mengukur suhu serta kelembapan ruangan. Seluruh proses akuisisi data dan peringatan lokal menggunakan ESP32 DevKit V1 dengan buzzer non-blocking dan tiga LED indikator. Data sensor kemudian dikirimkan melalui komunikasi Serial UART menggunakan format CSV dengan kecepatan 115200 baud menuju komputer yang menjalankan ROS2. Integrasi tersebut mengadopsi konsep komunikasi serial antara ESP32 dan ekosistem ROS2 dengan mekanisme publisher dan subscriber [10].
+
+Pada sisi perangkat lunak, data diteruskan melalui /cabinet_publisher, dipublikasikan pada /cabinet_door_topic, kemudian diterima oleh /cabinet_subscriber. Sistem juga menerapkan mekanisme fault-aware menggunakan statusCode = 4 untuk menandai kondisi kesalahan sensor atau pembacaan yang tidak valid. Dengan rancangan tersebut, sistem diharapkan mampu menyediakan pemantauan kondisi ruangan dan lemari obat secara terintegrasi, sekaligus memberikan peringatan dini ketika ditemukan kondisi yang memerlukan perhatian petugas.
+
+## Tujuan
+
+1. Merancang sistem pemantauan suhu dan kelembapan ruang rawat inap serta kondisi pintu lemari obat menggunakan ESP32 DevKit V1, sensor DHT22, dan sensor ultrasonik HC-SR04.
+
+2. Mengimplementasikan metode median filter pada pembacaan sensor HC-SR04 untuk mengurangi fluktuasi data dan meningkatkan kestabilan deteksi kondisi pintu lemari obat.
+
+3. Mengembangkan sistem peringatan audio-visual menggunakan buzzer non-blocking dan tiga LED indikator untuk memberikan informasi ketika terdeteksi kondisi yang memerlukan perhatian petugas.
+
+4. Mengintegrasikan ESP32 dengan ROS2 melalui komunikasi Serial UART berbasis format CSV untuk mengirimkan dan memproses data sensor menggunakan mekanisme publisher dan subscriber.
+
+5. Menerapkan mekanisme fault-aware untuk mendeteksi kesalahan pembacaan sensor dan memberikan informasi status sistem berdasarkan kode kondisi yang telah ditentukan.
+
+6. Menguji fungsionalitas sistem dalam melakukan pemantauan lingkungan, mendeteksi kondisi pintu lemari obat, serta menyampaikan peringatan secara terintegrasi dan real-time.
+
 **Keunggulan & Fitur Utama:**
 - **Monitoring Multi-Sensor:** Ultrasonik **HC-SR04** (jarak bukaan pintu `≤ 25,0 cm` dengan *median filter* 3 sampel) dan **DHT22** (suhu ruang rawat inap mengacu **Permenkes No. 40 Tahun 2022: 22,0 – 26,0 °C / 24 ± 2 °C**).
 - **Peringatan Ganda (Audio + Visual / Ramah Disabilitas Tuli):** **Active Buzzer** (*non-blocking* `millis()`, makin dekat pintu makin cepat bunyinya) dan **3 LED Indikator** (Merah, Kuning, Hijau).
@@ -412,3 +438,26 @@ Skema Fritzing ini menggambarkan rancangan perangkat keras **Smart Room Monitor*
 5. **Logika Deteksi Pintu & Fault Sensor (`statusCode = 4`)**
    - *Kendala:* Pembacaan gagal/timeout HC-SR04 yang awalnya diubah ke `0 cm` serta DHT yang gagal dibaca berpotensi memicu status palsu `AMAN`, dan `delay()` panjang memperlambat respons sensor.
    - *Solusi:* Gunakan **median filter 3 sampel**, kembalikan `-1.0` saat sensor gagal baca (`statusCode = 4` / `ERROR SENSOR`), kontrol buzzer & 3 LED secara **non-blocking (`millis()`)**, dan pisahkan pembacaan `DHT22` (16-bit *signed-magnitude*) dengan jeda ketat minimal 2 detik.
+
+**Referensi**
+[1]. S. Supriyanto and N. D. Setiawan, "Rancang Bangun Sistem Real-Time Monitoring Suhu dan Kelembaban Menggunakan ESP32," ELKOM, vol. 18, no. 1, 2024. DOI: 10.51903/elkom.v18i1.3064.
+
+[2]. A. I. Bakti, M. A. Laoh, H. I. R. Mosey, Jumriadi, M. M. Lumembang, and V. A. Suoth, "Sistem Monitoring Suhu dan Kelembaban dan Kadar CO2 di Udara Berbasis Internet of Things," Jurnal MIPA, vol. 13, no. 2, 2024. DOI: 10.35799/jm.v13i2.56234.
+
+[3]. E. C. I. Sitopu and A. Subari, "Rancang Bangun Sistem Pemantauan Kualitas Udara (CO2, NH3, Partikulat Debu PM2.5, Suhu, dan Kelembapan) dengan Sensor MQ 135, DHT22, dan DSM501A secara Real-Time Berbasis ESP32 dan IoT," Gema Teknologi, vol. 21, no. 4, pp. 159–166, 2022. DOI: 10.14710/gt.v21i4.90286.
+
+[4]. A. Adhamatika, B. A. Salsabilah, D. Triardianto, D. A. Putri, and S. C. Yuansah, "Pengujian Akurasi Sensor Ultrasonik HC-SR04 dalam Mengukur Jarak Suatu Benda," NACIA, vol. 2, no. 1, 2024. DOI: 10.25047/nacia.v2i1.236.
+
+[5]. I. Hudati, E. S. A. Nugroho, and N. D. Resty, "Implementasi Filter Kalman pada Sensor Jarak Berbasis Ultrasonik," Jurnal Listrik, Instrumentasi, dan Elektronika Terapan, vol. 2, no. 2, 2021. DOI: 10.22146/juliet.v2i2.71147.
+
+[6]. M. F. Hidayat, B. Rahmat, and A. N. Sihananto, "Monitoring dan Kontrol Ruangan Obat dengan Sistem IoT dan Fuzzy," Jurnal Informatika dan Rekayasa Elektronika, vol. 7, no. 2, pp. 312–322, 2024. DOI: 10.36595/jire.v7i2.1286.
+
+[7]. S. Balachandran and S. Mohd Shah, "IoT-Based Automated Cabinet System for Drugs Storage and Accurate Retrieval for Operation Theater Application," Journal of Electronic Voltage and Application, vol. 5, no. 2, pp. 17–28, 2024. Artikel jurnal.
+
+[8]. U. Kshirsagar, T. Oh, B. Tomaszewski, and G. Behm, "Inclusive Emergency Alerts: A Cloud-Based Haptic and Visual Notification System for the Deaf and Hard of Hearing," in Proceedings of the International ISCRAM Conference, vol. 22, 2025. DOI: 10.59297/xgzym310.
+
+[9]. E. Smedberg, E. Ronchi, and V. Hutchison, "Alarm Technologies to Wake Sleeping People Who are Deaf or Hard of Hearing," Fire Technology, vol. 58, pp. 2485–2507, 2022. DOI: 10.1007/s10694-022-01265-8.
+
+[10]. B. F. Abaza, "AI-Driven Dynamic Covariance for ROS 2 Mobile Robot Localization," Sensors, vol. 25, no. 10, Art. no. 3026, 2025. DOI: 10.3390/s25103026.
+
+[11]. Kementerian Kesehatan Republik Indonesia, Peraturan Menteri Kesehatan Republik Indonesia Nomor 40 Tahun 2022 tentang Persyaratan Teknis Bangunan, Prasarana, dan Peralatan Kesehatan Rumah Sakit, 2022.
