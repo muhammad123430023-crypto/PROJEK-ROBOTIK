@@ -58,17 +58,6 @@ Pada sisi perangkat lunak, data diteruskan melalui /cabinet_publisher, dipublika
 
 ---
 
-## 🔄 Diagram Alir Sistem
-
-<p align="center">
-  <img src="https://github.com" alt="Diagram Alir Sistem" width="75%">
-</p>
-
----
-
-<p align="center">
-  <img src="docs/header.png" alt="Smart Room &amp; Medicine Cabinet Monitor Banner" width="90%">
-</p>
 
 ## 🧩 Diagram Blok Sistem
 
