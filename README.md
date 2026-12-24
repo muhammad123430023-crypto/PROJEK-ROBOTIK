@@ -336,10 +336,18 @@ Pastikan opsi **Nodes/Topics (active)** terpilih dan klik tombol *Refresh*, sehi
   <img src="fritzing_smart_room_monitor.png" alt="Skema Rangkaian Fritzing" width="92%">
 </p>
 
+<<<<<<< HEAD
 ### 2. Output Serial Monitor Arduino IDE (`115200 baud`)
 <p align="center">
   <img src="output_arduino.png" alt="Output Serial Monitor Arduino IDE" width="85%">
 </p>
+=======
+| Nama | NIM | Peran |
+|---|---|---|
+| [Zahra Salim] | [123430033] | [Ketua] |
+| [] | [NIM] | [Peran] |
+| [Nama anggota 3] | [NIM] | [Peran] |
+>>>>>>> 8220a1b009c6e17599d960f0ff9d26056f23453c
 
 ### 3. Output Terminal ROS2 Publisher (`cabinet_publisher`)
 <p align="center">
