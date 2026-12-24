@@ -1,4 +1,4 @@
-<img width="960" height="1050" alt="image" src="https://github.com/user-attachments/assets/91e8b719-85f4-4136-974f-ab2b3524de90" /><p align="center">
+<p align="center">
   <img src="docs/header.png" alt="Smart Room &amp; Medicine Cabinet Monitor Banner" width="90%">
 </p>
 
