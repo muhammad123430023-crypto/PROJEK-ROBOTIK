@@ -345,9 +345,9 @@ Pastikan opsi **Nodes/Topics (active)** terpilih dan klik tombol *Refresh*, sehi
 =======
 | Nama | NIM | Peran |
 |---|---|---|
-| [Zahra Salim] | [123430033] | [Ketua] |
-| [] | [NIM] | [Peran] |
-| [Nama anggota 3] | [NIM] | [Peran] |
+| [Zahra Salim] | [123430033] | [Ketua] |  | [Integrasi Sistem ROS2, Hardware & Firmware ESP32, perbaikan laporan github] |
+| [ Muhammad Raffi Adh dhuha] | [123430026] | [Dokumentasi GitHub] |
+| [ Geofany Sinambela ] | [123430014] | [Dokumentasi GitHub] |
 >>>>>>> 8220a1b009c6e17599d960f0ff9d26056f23453c
 
 ### 3. Output Terminal ROS2 Publisher (`cabinet_publisher`)
