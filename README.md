@@ -37,6 +37,30 @@ Sistem ini merupakan implementasi **ROS2** yang terintegrasi dengan mikrokontrol
 
 ---
 
+
+* **ESP32 DevKit V1 (Sensor + Buzzer + 3 LED)**
+* Mengambil data jarak (**HC-SR04**), suhu/kelembapan (**DHT22**), lalu memberi alarm suara (**Buzzer**) dan indikator visual (**3 LED**) langsung di perangkat.
+
+
+* **Serial UART (`CSV • 115200`)**
+* Jalur kabel serial asinkron 115200 baud yang mengirim paket teks CSV ke PC/host.
+
+
+* **Node Publisher (`publisher_cabinet.py`)**
+* Node `/cabinet_publisher`; membaca port serial dan menerbitkan payload teks ke ROS2 memakai tipe `std_msgs/String`.
+
+
+* **`/cabinet_door_topic`**
+* Topik perantara *publish-subscribe* yang memisahkan pengirim dan penerima data di jaringan ROS2.
+
+
+* **Node Subscriber (`subscriber_cabinet.py`)**
+* Node `/cabinet_subscriber`; menerima pesan topik, memetakan status/anomali (termasuk *fault* `statusCode = 4`), lalu mencatat log/peringatan.
+
+
+* **Terminal ROS2**
+* Tampilan log real-time: `[INFO] AMAN` (normal), `[WARN] PINTU` (peringatan akses/pintu), `[ERR] KRITIS` (kondisi darurat/gangguan berat).
+
 ## 📊 Tabel Indeks Status (Audio + Visual)
 
 | `statusCode` | Kondisi Sistem | LED Indikator (Ramah Tuli) | Respons Buzzer |
