@@ -158,8 +158,8 @@ Lengkapi tabel berikut dengan data anggota kelompok yang sebenarnya.
 
 | Nama | NIM | Peran |
 |---|---|---|
-| [Nama anggota 1] | [NIM] | [Peran] |
-| [Nama anggota 2] | [NIM] | [Peran] |
+| [Zahra Salim] | [123430033] | [Ketua] |
+| [] | [NIM] | [Peran] |
 | [Nama anggota 3] | [NIM] | [Peran] |
 
 ## Catatan
