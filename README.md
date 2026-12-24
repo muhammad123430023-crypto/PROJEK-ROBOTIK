@@ -65,6 +65,14 @@ Pada sisi perangkat lunak, data diteruskan melalui /cabinet_publisher, dipublika
   <img src="docs/diagramblok.png" alt="Diagram Blok Sistem" width="92%">
 </p>
 
+### 🔄 Diagram Alir Sistem
+
+<p align="center">
+  <img src="docs/diagram%20alir%201.0.jpeg"
+       alt="Diagram Alir Sistem ESP32 dan ROS2"
+       width="85%">
+</p>
+
 ---
 
 Diagram blok **ROS2 + ESP32 Smart Room & Medicine Cabinet Monitor** menggambarkan sistem pemantauan suhu, kelembapan, dan kondisi pintu lemari obat yang mengintegrasikan perangkat keras ESP32 dengan sistem komunikasi ROS2. Sistem bekerja dengan membaca data sensor, mengirimkan informasi ke komputer, dan menampilkan status pemantauan melalui terminal ROS2.
