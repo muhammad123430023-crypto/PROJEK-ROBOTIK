@@ -27,7 +27,7 @@ Pemantauan kondisi lingkungan dan akses penyimpanan obat menjadi aspek penting d
 
 Selain kondisi lingkungan, pengawasan akses lemari obat juga diperlukan untuk mengetahui perubahan posisi pintu dan aktivitas pembukaan lemari. Penelitian mengenai sistem lemari obat berbasis IoT menunjukkan bahwa integrasi ESP32 dan sensor ultrasonik HC-SR04 dapat dimanfaatkan untuk mendukung pemantauan serta pengamanan penyimpanan obat [4], [7]. Keandalan pembacaan sensor ultrasonik juga perlu diperhatikan karena hasil pengukuran dapat dipengaruhi oleh gangguan sinyal dan ketidakstabilan pembacaan. Penggunaan metode penyaringan data menjadi salah satu pendekatan untuk mengurangi noise dan memperoleh hasil pengukuran yang lebih stabil [5].
 
-Di samping pemantauan sensor, sistem peringatan perlu mempertimbangkan aksesibilitas pengguna. Penggunaan notifikasi yang hanya mengandalkan suara berpotensi membatasi penerimaan informasi oleh individu dengan gangguan pendengaran. Penelitian mengenai teknologi peringatan bagi penyandang tuli menunjukkan pentingnya penyediaan mekanisme peringatan alternatif, termasuk indikator visual dan perangkat getaran [8], [9]. Oleh karena itu, kombinasi buzzer dan tiga LED indikator dapat diterapkan sebagai mekanisme peringatan audio-visual agar informasi kondisi sistem lebih mudah dikenali oleh pengguna.
+Di samping pemantauan sensor, sistem peringatan juga perlu mempertimbangkan aksesibilitas terhadap pengguna. Penggunaan notifikasi yang hanya mengandalkan suara berpotensi membatasi penerimaan informasi oleh individu dengan gangguan pendengaran. Penelitian mengenai teknologi peringatan bagi penyandang tuli menunjukkan bahwa pentingnya penyediaan mekanisme peringatan alternatif, termasuk indikator visual dan perangkat getaran [8], [9]. Oleh karena itu, kombinasi buzzer dan tiga LED indikator dapat diterapkan sebagai mekanisme peringatan audio-visual agar informasi kondisi sistem lebih mudah dikenali oleh pengguna.
 
 Berdasarkan kebutuhan tersebut, proyek mata kuliah Robotika Medis (BM25-41203) ini mengembangkan ROS2 + ESP32 Smart Room & Medicine Cabinet Monitoring System. Sistem mengintegrasikan sensor HC-SR04 dengan metode median filter untuk mendeteksi kondisi pintu lemari obat dan sensor DHT22 untuk mengukur suhu serta kelembapan ruangan. Seluruh proses akuisisi data dan peringatan lokal menggunakan ESP32 DevKit V1 dengan buzzer non-blocking dan tiga LED indikator. Data sensor kemudian dikirimkan melalui komunikasi Serial UART menggunakan format CSV dengan kecepatan 115200 baud menuju komputer yang menjalankan ROS2. Integrasi tersebut mengadopsi konsep komunikasi serial antara ESP32 dan ekosistem ROS2 dengan mekanisme publisher dan subscriber [10].
 
@@ -432,9 +432,9 @@ Skema Fritzing ini menggambarkan rancangan perangkat keras **Smart Room Monitor*
 
 | [Zahra Salim] | [123430033] | [Ketua] |  | [Integrasi Sistem ROS2, Hardware & Firmware ESP32, perbaikan laporan github] |
 
-| [ Muhammad Raffi Adh dhuha] | [123430026] | [Dokumentasi GitHub] |
+| [ Muhammad Raffi Adh dhuha] | [123430026] | [Dokumentasi GitHub, pembuatan rancangan video] |
 
-| [ Geofany Sinambela ] | [123430014] | [Dokumentasi GitHub] |
+| [ Geofany Sinambela ] | [123430014] | [Dokumentasi laporan GitHub dan video] |
 >>>>>>> 8220a1b009c6e17599d960f0ff9d26056f23453c
 
 ### 3. Output Terminal ROS2 Publisher (`cabinet_publisher`)
@@ -528,7 +528,7 @@ Hasil akhir proyek berupa rancangan sistem monitoring terintegrasi dengan kemamp
    - *Solusi:* Gunakan **median filter 3 sampel**, kembalikan `-1.0` saat sensor gagal baca (`statusCode = 4` / `ERROR SENSOR`), kontrol buzzer & 3 LED secara **non-blocking (`millis()`)**, dan pisahkan pembacaan `DHT22` (16-bit *signed-magnitude*) dengan jeda ketat minimal 2 detik.
 
 **Kesimpulan**
-1. Sistem berhasil dirancang untuk memantau suhu dan kelembapan ruang rawat inap menggunakan ESP32 dan sensor.
+1. Sistem telah berhasil dirancang untuk memantau suhu dan kelembapan ruang rawat inap menggunakan ESP32 dan sensor.
 2. Sistem menggunakan buzzer dan tiga LED sebagai peringatan multimodal berbasis audio-visual yang ramah bagi penyandang tuli.
 3. Integrasi ROS2 memungkinkan data sensor dikirim dan dipantau melalui mekanisme Publisher dan Subscriber.
 4. Sistem memiliki lima status, yaitu AMAN, pintu terbuka, suhu abnormal, kritis, dan error sensor.
