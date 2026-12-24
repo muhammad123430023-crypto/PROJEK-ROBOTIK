@@ -1,166 +1,375 @@
-# Smart Room & Medicine Cabinet Monitoring System (ROS 2 + ESP32)
+<p align="center">
+  <img src="header.png" alt="Smart Room &amp; Medicine Cabinet Monitor Banner" width="90%">
+</p>
 
-Proyek UAS Robotika Medis (BM25-41203), Program Studi Teknik Biomedis ITERA.
+<h1 align="center">🤖 ROS2 + ESP32 Smart Room &amp; Medicine Cabinet Monitoring System</h1>
+<p align="center">
+  <i>Project UAS MK Robotika Medis (BM25-41203) — Studi Kasus Ruang Rawat Inap RS (Ramah Disabilitas Tuli)</i>
+</p>
 
-## Ringkasan
-Sistem ini mengintegrasikan ESP32 dengan ROS 2 untuk memantau suhu menggunakan DHT22 dan jarak menggunakan HC-SR04 sebagai indikator kondisi pintu. ESP32 mengolah pembacaan sensor, mengendalikan indikator LED dan buzzer secara lokal, lalu mengirimkan data CSV melalui USB serial ke node ROS 2 Publisher. Node Subscriber menerima pesan dari topic ROS 2 dan menampilkan status sistem pada terminal.
+---
 
-> Catatan: pada implementasi saat ini, LED dan buzzer dikendalikan langsung oleh firmware ESP32. Subscriber ROS 2 menampilkan hasil monitoring pada terminal, bukan mengendalikan output fisik.
+## 👥 Anggota Kelompok
+| Nama | NIM |
+| :--- | :--- |
+| *(Isi Nama Anggota 1)* | *(Isi NIM)* |
+| *(Isi Nama Anggota 2)* | *(Isi NIM)* |
+| *(Isi Nama Anggota 3)* | *(Isi NIM)* |
 
-## Arsitektur
-```text
-DHT22 + HC-SR04
-       |
-       v
-     ESP32
-  (sensor + status
-   + LED/buzzer)
-       |
-   USB Serial
-       |
-       v
-ROS 2 Publisher: /cabinet_publisher
-       |
-       | topic: /cabinet_door_topic
-       v
-ROS 2 Subscriber: /cabinet_subscriber
-       |
-       v
-Terminal monitoring
-```
+---
 
-## Komponen
-- ESP32 DevKit V1
-- Sensor suhu DHT22
-- Sensor ultrasonik HC-SR04
-- Active buzzer
-- LED merah, kuning, hijau
-- Resistor LED 220 ohm–1 kohm
-- Breadboard, kabel jumper, kabel USB data
+## 📌 Pendahuluan
+Sistem ini merupakan implementasi **ROS2** terintegrasi **ESP32 DevKit V1** untuk memantau **bukaan pintu** dan **suhu ruangan** secara *real-time* pada ruang rawat inap / penyimpanan obat rumah sakit.
 
-**Keselamatan rangkaian:** pin ECHO HC-SR04 umumnya mengeluarkan sinyal 5 V. Gunakan pembagi tegangan atau logic-level shifter agar sinyal ke GPIO ESP32 menjadi sekitar 3,3 V. Pastikan semua ground terhubung bersama.
+**Keunggulan & Fitur Utama:**
+- **Monitoring Multi-Sensor:** Ultrasonik **HC-SR04** (jarak bukaan pintu `≤ 25,0 cm` dengan *median filter* 3 sampel) dan **DHT22** (suhu ruang rawat inap mengacu **Permenkes No. 40 Tahun 2022: 22,0 – 26,0 °C / 24 ± 2 °C**).
+- **Peringatan Ganda (Audio + Visual / Ramah Disabilitas Tuli):** **Active Buzzer** (*non-blocking* `millis()`, makin dekat pintu makin cepat bunyinya) dan **3 LED Indikator** (Merah, Kuning, Hijau).
+- **Fault-Aware (`statusCode = 4`):** Mendeteksi gangguan sensor (DHT22 stale `> 6 detik` / HC-SR04 gagal baca) sehingga tidak pernah salah melapor `AMAN`.
+- **Integrasi ROS2:** Komunikasi Serial UART (`115200 baud`, format CSV `suhu,jarak,statusCode`) dengan fitur **auto-detect port COM** (`CP210`/`CH340`, fallback `COM9`).
 
-## Status sistem
-| Kode | Kondisi | Indikator |
-|---|---|---|
-| 0 | Aman: suhu 22–26 °C dan jarak pintu > 25 cm | LED hijau, buzzer mati |
-| 1 | Pintu terindikasi terbuka | LED kuning berkedip, buzzer |
-| 2 | Suhu di luar rentang konfigurasi | LED kuning, buzzer berkala |
-| 3 | Pintu terbuka dan suhu abnormal | LED merah, buzzer |
-| 4 | Sensor gagal dibaca / data tidak valid | LED merah-kuning, pola buzzer gangguan |
+---
 
-Rentang dan ambang di atas adalah parameter konfigurasi proyek, bukan klaim bahwa semua jenis obat harus disimpan pada rentang tersebut. Kondisi penyimpanan harus disesuaikan dengan label produk dan ketentuan fasilitas kesehatan.
+## 🧩 Diagram Blok Sistem
 
-## Struktur repository
-```text
-PROJEK-ROBOTIK/
-├── README.md
-├── firmware/
-│   └── med_cabinet_esp32/
-│       └── med_cabinet_esp32.ino
-└── ros2_ws/
-    └── src/
-        └── med_cabinet_monitor/
-            ├── med_cabinet_monitor/
-            │   ├── __init__.py
-            │   ├── publisher_cabinet.py
-            │   └── subscriber_cabinet.py
-            ├── resource/
-            │   └── med_cabinet_monitor
-            ├── package.xml
-            ├── setup.cfg
-            └── setup.py
-```
+<p align="center">
+  <img src="diagramblok.png" alt="Diagram Blok Sistem" width="92%">
+</p>
 
-## Persiapan firmware ESP32
-1. Buka `firmware/med_cabinet_esp32/med_cabinet_esp32.ino` menggunakan Arduino IDE.
-2. Pilih board ESP32 DevKit V1 / ESP32 Dev Module.
-3. Sesuaikan pin dengan rangkaian aktual.
-4. Upload firmware dan atur Serial Monitor pada 115200 baud untuk pengujian.
-5. Tutup Serial Monitor sebelum menjalankan node ROS 2 agar port serial tidak sedang digunakan aplikasi lain.
+---
 
-## Persiapan ROS 2
-Contoh berikut untuk lingkungan ROS 2 berbasis Linux/Ubuntu dan workspace colcon. Nama port serial perlu disesuaikan dengan perangkat.
+## 📊 Tabel Indeks Status (Audio + Visual)
 
-1. Buat workspace:
-   ```bash
-   mkdir -p ~/ros2_ws/src
+| `statusCode` | Kondisi Sistem | LED Indikator (Ramah Tuli) | Respons Buzzer |
+| :---: | :--- | :--- | :--- |
+| **`0`** | **AMAN** (`22,0–26,0 °C` & jarak `> 25,0 cm`) | **Hijau** menyala diam | `OFF` |
+| **`1`** | **PERINGATAN — Pintu Terbuka** (`≤ 25,0 cm`, suhu normal) | **Kuning** berkedip (makin dekat makin cepat) | *Beep* makin dekat makin cepat (`≤ 10 cm` bunyi terus) |
+| **`2`** | **PERINGATAN — Suhu Abnormal** (`< 22,0 °C` atau `> 26,0 °C`) | **Kuning** menyala diam | `1×` *beep* pendek tiap 3 detik |
+| **`3`** | **KRITIS / BAHAYA** (Pintu `≤ 25,0 cm` **&** Suhu abnormal) | **Merah** berkedip cepat (nyala terus jika `≤ 10 cm`) | *Beep* cepat / bunyi terus (`≤ 10 cm`) |
+| **`4`** | **ERROR SENSOR** (DHT22 / HC-SR04 gagal baca) | **Merah & Kuning** kedip bergantian | `2×` *beep* gangguan tiap 3 detik |
+
+---
+
+## 🛠️ LANGKAH-LANGKAH PEMBUATAN SISTEM
+
+### 1 — Persiapan Komponen
+| No | Komponen | Jumlah |
+| :---: | :--- | :---: |
+| 1 | ESP32 DevKit V1 (30-pin) | 1 |
+| 2 | Sensor Ultrasonik HC-SR04 | 1 |
+| 3 | Sensor Suhu DHT22 (AM2302) | 1 |
+| 4 | Active Buzzer 3,3V–5V | 1 |
+| 5 | LED 5mm (Merah, Kuning, Hijau) | 3 |
+| 6 | Resistor `220 Ω – 1 kΩ` (untuk LED) | 3 |
+| 7 | Breadboard, kabel jumper, kabel Micro-USB data | Secukupnya |
+| 8 | PC Windows + Python + PIXI + ROS2 | 1 |
+
+*(Opsional tapi disarankan: pembagi tegangan `1 kΩ + 2 kΩ` pada jalur `ECHO` HC-SR04 untuk menurunkan sinyal 5V ke ~3,3V agar pin ESP32 lebih aman.)*
+
+### 2 — Perakitan & Pemetaan Pin (ESP32 DevKit V1)
+| Komponen | Pin Komponen | Pin ESP32 | Keterangan |
+| :--- | :--- | :--- | :--- |
+| **HC-SR04** | `VCC` | `VIN` (5V) | Catu daya sensor ultrasonik |
+| **HC-SR04** | `TRIG` | `D15` (GPIO 15) | Sinyal pemicu ultrasonik |
+| **HC-SR04** | `ECHO` | `D4` (GPIO 4) | Sinyal pantulan (disarankan divider `1kΩ/2kΩ`) |
+| **HC-SR04** | `GND` | `GND` | Ground bersama |
+| **DHT22** | `VCC` | `3V3` | Catu daya sensor suhu |
+| **DHT22** | `DATA` | `D23` (GPIO 23) | Sinyal data suhu 1-wire |
+| **DHT22** | `GND` | `GND` | Ground bersama |
+| **Active Buzzer** | `+` | `D18` (GPIO 18) | Alarm audio *non-blocking* |
+| **Active Buzzer** | `-` | `GND` | Ground bersama |
+| **LED 1 (Merah)** | `+` (seri R `220Ω–1kΩ`) | `D19` (GPIO 19) | Indikator **KRITIS / ERROR** |
+| **LED 2 (Kuning)** | `+` (seri R `220Ω–1kΩ`) | `D21` (GPIO 21) | Indikator **PERINGATAN** |
+| **LED 3 (Hijau)** | `+` (seri R `220Ω–1kΩ`) | `D22` (GPIO 22) | Indikator **AMAN** |
+| **LED 1–3** | `-` (Katoda) | `GND` | Ground bersama (rel biru blok yang sama) |
+
+### 3 — Upload Firmware ESP32 (Arduino IDE)
+1. Buka file [`firmware/med_cabinet_esp32/med_cabinet_esp32.ino`](firmware/med_cabinet_esp32/med_cabinet_esp32.ino) di **Arduino IDE**.
+2. Pilih Board **`DOIT ESP32 DEVKIT V1`** (atau **`ESP32 Dev Module`**) dan Port **`COM9`**.
+3. Klik **Upload (`→`)** sampai selesai (`Hard resetting via RTS pin...`).
+4. Cek hasil di **Serial Monitor (`115200 baud`)**.
+5. **Penting:** Tutup Arduino IDE sepenuhnya sebelum menjalankan ROS2 agar port `COM9` tidak terkunci.
+
+### 4 — Instalasi ROS2 (Windows + PIXI) & Pembuatan Package
+1. **Siapkan environment ROS2 dengan PIXI di Windows:**
+   - Pastikan **Python** dan **PIXI** sudah terinstal, lalu buat/buka workspace di `C:\pixi_ws`.
+   - Aktifkan shell PIXI:
+     ```bat
+     cd /d C:\pixi_ws
+     pixi shell
+     ```
+2. **Install dependency serial Python (`pyserial`):**
+   ```bat
+   pip install pyserial
+   pip show pyserial
    ```
-2. Letakkan folder package `med_cabinet_monitor` di dalam `~/ros2_ws/src/`.
-3. Install dependency Python:
-   ```bash
-   python3 -m pip install pyserial
+   Pastikan `pyserial` juga ditambahkan ke `install_requires` pada `setup.py`:
+   ```python
+   install_requires=['setuptools', 'pyserial'],
    ```
-4. Build package:
-   ```bash
-   cd ~/ros2_ws
-   source /opt/ros/<distro>/setup.bash
-   rosdep install --from-paths src --ignore-src -r -y
-   colcon build
-   source install/setup.bash
+3. **Buat workspace & package ROS2 (`ament_python`):**
+   ```bat
+   mkdir C:\pixi_ws\ros2_ws\src
+   cd /d C:\pixi_ws\ros2_ws\src
+   ros2 pkg create med_cabinet_monitor --build-type ament_python
    ```
-   Ganti `<distro>` dengan distro ROS 2 yang benar-benar terpasang.
+4. **Struktur direktori (`tree`) package `med_cabinet_monitor`:**
+   ```text
+   med_cabinet_monitor/
+   ├── firmware/
+   │   └── med_cabinet_esp32/
+   │       └── med_cabinet_esp32.ino
+   ├── med_cabinet_monitor/
+   │   ├── __init__.py
+   │   ├── publisher_cabinet.py
+   │   └── subscriber_cabinet.py
+   ├── resource/
+   │   └── med_cabinet_monitor
+   ├── package.xml
+   ├── setup.cfg
+   ├── setup.py
+   └── README.md
+   ```
+   <p align="center">
+     <img src="tree_folder.png" alt="Tree Folder Package" width="75%">
+   </p>
 
-## Menjalankan sistem
-Pastikan firmware sudah berjalan dan port serial ESP32 diketahui. Ubah port default pada `publisher_cabinet.py` jika diperlukan.
+5. **Tambahkan `entry_points` di `setup.py`:**
+   ```python
+   entry_points={
+       'console_scripts': [
+           'publisher_cabinet = med_cabinet_monitor.publisher_cabinet:main',
+           'subscriber_cabinet = med_cabinet_monitor.subscriber_cabinet:main',
+       ],
+   },
+   ```
 
-Terminal 1:
-```bash
-source /opt/ros/<distro>/setup.bash
-source ~/ros2_ws/install/setup.bash
-ros2 run med_cabinet_monitor publisher_cabinet
+### 5 — Pembuatan *Publisher* dan *Subscriber*
+
+#### **Publisher: [`publisher_cabinet.py`](med_cabinet_monitor/publisher_cabinet.py)**
+Membaca data CSV (`suhu,jarak,statusCode`) dari port serial ESP32 (dengan *auto-detect* port `COM`, fallback `COM9`) lalu mem-publish ke topik `/cabinet_door_topic`.
+
+```python
+import rclpy
+from rclpy.node import Node
+from std_msgs.msg import String
+import serial
+import serial.tools.list_ports
+
+
+def detect_esp32_port(fallback='COM9'):
+    for port in serial.tools.list_ports.comports():
+        desc = (port.description or '').lower()
+        if any(k in desc for k in ['cp210', 'ch340', 'usb serial', 'uart']):
+            return port.device
+    return fallback
+
+
+class CabinetPublisher(Node):
+    def __init__(self):
+        super().__init__('cabinet_publisher')
+        self.publisher_ = self.create_publisher(String, 'cabinet_door_topic', 10)
+        port = detect_esp32_port('COM9')
+        self.serial_port = serial.Serial(port, 115200, timeout=1)
+        self.get_logger().info(f'Terhubung ke ESP32 Lemari Obat pada port: {port}')
+        self.timer = self.create_timer(0.5, self.publish_data)
+
+    def publish_data(self):
+        if self.serial_port.in_waiting > 0:
+            raw = self.serial_port.readline().decode('utf-8', errors='ignore').strip()
+            parts = raw.split(',')
+            if len(parts) == 3:
+                try:
+                    suhu = float(parts[0])
+                    dist = float(parts[1])
+                    status = int(parts[2])
+                except ValueError:
+                    return
+                msg = String()
+                msg.data = f'{suhu:.1f},{dist:.1f},{status}'
+                self.publisher_.publish(msg)
+                self.get_logger().info(
+                    f'Suhu: {suhu:.1f} C | Jarak Pintu: {dist:.1f} cm | Status: {status}'
+                )
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    node = CabinetPublisher()
+    try:
+        rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        if hasattr(node, 'serial_port') and node.serial_port.is_open:
+            node.serial_port.close()
+        node.destroy_node()
+        if rclpy.ok():
+            rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
 ```
 
-Terminal 2:
-```bash
-source /opt/ros/<distro>/setup.bash
-source ~/ros2_ws/install/setup.bash
-ros2 run med_cabinet_monitor subscriber_cabinet
+#### **Subscriber: [`subscriber_cabinet.py`](med_cabinet_monitor/subscriber_cabinet.py)**
+Berlangganan (*subscribe*) ke topik `/cabinet_door_topic`, mem-parsing `suhu,jarak,statusCode`, dan menampilkan status peringatan *real-time* di layar terminal.
+
+```python
+import rclpy
+from rclpy.node import Node
+from std_msgs.msg import String
+
+
+class CabinetSubscriber(Node):
+    def __init__(self):
+        super().__init__('cabinet_subscriber')
+        self.subscription = self.create_subscription(
+            String,
+            'cabinet_door_topic',
+            self.listener_callback,
+            10,
+        )
+        self.get_logger().info('Monitoring Pintu & Suhu Ruang Rawat Inap Aktif...')
+
+    def listener_callback(self, msg):
+        try:
+            suhu_str, dist_str, status_str = msg.data.split(',')
+            suhu = float(suhu_str)
+            dist = float(dist_str)
+            status = int(status_str)
+
+            if status == 4:
+                self.get_logger().error(
+                    f'[ERROR SENSOR] Suhu: {suhu:.1f} C | Jarak: {dist:.1f} cm -> Cek koneksi DHT22/HC-SR04!'
+                )
+            elif status == 3:
+                self.get_logger().error(
+                    f'[KRITIS - PINTU TERBUKA & SUHU ABNORMAL] '
+                    f'Jarak: {dist:.1f} cm (<= 25.0 cm) | Suhu: {suhu:.1f} C (di luar 22-26 C) -> Buzzer AKTIF!'
+                )
+            elif status == 1:
+                self.get_logger().warn(
+                    f'[PERINGATAN - PINTU TERBUKA] '
+                    f'Jarak: {dist:.1f} cm (<= 25.0 cm) | Suhu: {suhu:.1f} C -> Buzzer AKTIF!'
+                )
+            elif status == 2:
+                ket = 'TERLALU RENDAH (< 22.0 C)' if suhu < 22.0 else 'TERLALU TINGGI (> 26.0 C)'
+                self.get_logger().warn(
+                    f'[PERINGATAN - SUHU {ket}] '
+                    f'Suhu: {suhu:.1f} C | Jarak: {dist:.1f} cm (> 25.0 cm) -> Buzzer AKTIF!'
+                )
+            else:
+                self.get_logger().info(
+                    f'[AMAN] Suhu: {suhu:.1f} C (22.0-26.0 C) | Jarak Pintu: {dist:.1f} cm (> 25.0 cm)'
+                )
+        except ValueError:
+            pass
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    node = CabinetSubscriber()
+    try:
+        rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        node.destroy_node()
+        if rclpy.ok():
+            rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
 ```
 
-Terminal 3 untuk memeriksa topic dan graph:
-```bash
-ros2 topic list
-ros2 topic echo /cabinet_door_topic
+### 6 — Build Workspace ROS2 (Windows + PIXI)
+```bat
+cd /d C:\pixi_ws
+pixi shell
+cd /d C:\pixi_ws\ros2_ws
+colcon build
+call install\setup.bat
+```
+
+### 7 — Menjalankan Node Publisher & Subscriber
+- **Terminal 1 (Publisher):**
+  ```bat
+  cd /d C:\pixi_ws
+  pixi shell
+  cd /d C:\pixi_ws\ros2_ws
+  call install\setup.bat
+  ros2 run med_cabinet_monitor publisher_cabinet
+  ```
+- **Terminal 2 (Subscriber):**
+  ```bat
+  cd /d C:\pixi_ws
+  pixi shell
+  cd /d C:\pixi_ws\ros2_ws
+  call install\setup.bat
+  ros2 run med_cabinet_monitor subscriber_cabinet
+  ```
+*(Atau cukup klik dua kali `run_publisher.bat` dan `run_subscriber.bat` di `C:\pixi_ws\ros2_ws\`.)*
+
+### 8 — Menampilkan RQT Graph (Wajib untuk Dokumentasi UAS)
+Saat **Terminal 1 (`publisher_cabinet`)** dan **Terminal 2 (`subscriber_cabinet`)** sedang aktif berjalan, buka **Terminal 3** lalu jalankan:
+```bat
+cd /d C:\pixi_ws
+pixi shell
 rqt_graph
 ```
+Pastikan opsi **Nodes/Topics (active)** terpilih dan klik tombol *Refresh*, sehingga terlihat jelas node `/cabinet_publisher` ⟶ topik `/cabinet_door_topic` ⟶ node `/cabinet_subscriber`.
 
-## Node dan topic
-- Publisher node: `/cabinet_publisher`
-- Subscriber node: `/cabinet_subscriber`
-- Topic: `/cabinet_door_topic`
-- Message type: `std_msgs/msg/String`
-- Payload: `suhu,jarak,statusCode`
+<p align="center">
+  <img src="rqt_graph.png" alt="RQT Graph ROS2" width="90%">
+</p>
 
-## Dokumentasi dan bukti pengujian
-Tambahkan screenshot aktual ke repository setelah sistem diuji:
-- Struktur folder package (tree).
-- RQT Graph saat kedua node aktif.
-- Output publisher dan subscriber.
-- Serial Monitor ESP32.
-- Foto rangkaian hardware.
-- Video demonstrasi (opsional).
+### 9 — Menghentikan Node
+- Tekan `Ctrl + C` di masing-masing terminal.
 
-Jangan menggunakan screenshot contoh sebagai bukti pengujian kelompok. Ganti dengan hasil yang benar-benar diperoleh saat menjalankan sistem.
+---
 
-## Troubleshooting
-| Masalah | Pemeriksaan / solusi |
-|---|---|
-| Port serial tidak ditemukan | Periksa kabel USB data, Device Manager / `ls /dev/ttyUSB*` atau `ls /dev/ttyACM*`, dan sesuaikan port pada publisher. |
-| Port sedang digunakan | Tutup Arduino Serial Monitor dan aplikasi lain yang memakai port tersebut. |
-| Publisher tidak mengirim pesan | Periksa format serial CSV, baud rate 115200, dan pastikan setiap baris berisi tiga nilai. |
-| Subscriber tidak menerima pesan | Periksa nama topic, domain ROS 2, dan jalankan `ros2 topic list`. |
-| Sensor ultrasonik tidak stabil | Periksa wiring, ground bersama, posisi sensor, dan pembagi tegangan pada ECHO. |
-| Sensor suhu error | Periksa pin DATA, catu daya, koneksi, dan jeda pembacaan DHT22. |
+## 🎥 OUTPUT & VIDEO DEMONSTRASI SISTEM
 
-## Anggota kelompok
-Lengkapi tabel berikut dengan data anggota kelompok yang sebenarnya.
+### 1. Skema Rangkaian (Fritzing)
+<p align="center">
+  <img src="fritzing_smart_room_monitor.png" alt="Skema Rangkaian Fritzing" width="92%">
+</p>
 
-| Nama | NIM | Peran |
-|---|---|---|
-| [Nama anggota 1] | [NIM] | [Peran] |
-| [Nama anggota 2] | [NIM] | [Peran] |
-| [Nama anggota 3] | [NIM] | [Peran] |
+### 2. Output Serial Monitor Arduino IDE (`115200 baud`)
+<p align="center">
+  <img src="output_arduino.png" alt="Output Serial Monitor Arduino IDE" width="85%">
+</p>
 
-## Catatan
-Proyek ini merupakan prototipe akademik untuk pembelajaran integrasi ROS 2 dan mikrokontroler. Sistem bukan perangkat medis tervalidasi dan tidak boleh digunakan sebagai satu-satunya dasar keputusan klinis atau penyimpanan obat.
+### 3. Output Terminal ROS2 Publisher (`cabinet_publisher`)
+<p align="center">
+  <img src="output_publisher.png" alt="Output ROS2 Publisher" width="90%">
+</p>
+
+### 4. Output Terminal ROS2 Subscriber (`cabinet_subscriber`)
+<p align="center">
+  <img src="output_subscriber.png" alt="Output ROS2 Subscriber" width="90%">
+</p>
+
+### 5. Video Demo Sistem
+- [`output.mp4`](output.mp4) *(upload rekaman video demo Anda ke root repo)*
+
+---
+
+## 🚧 KENDALA & SOLUSI (TROUBLESHOOTING)
+
+1. **Port COM ESP32 Berubah-ubah / Hilang**
+   - *Kendala:* Nomor port COM bisa berubah saat USB dicabut-pasang atau muncul `NO PORTS DISCOVERED` di Arduino IDE.
+   - *Solusi:* `publisher_cabinet.py` sudah dilengkapi fungsi **auto-detect port** (`cp210`, `ch340`, `usb serial`, `uart`) dengan fallback `COM9`. Jika Arduino IDE macet tidak menampilkan port, centang *Show all ports* atau tutup dan buka ulang Arduino IDE.
+2. **Serial Monitor Arduino Mengunci Port (`PermissionError: Access is denied`)**
+   - *Kendala:* ROS2 gagal membuka `COM9` karena masih dipakai oleh Arduino IDE / Serial Monitor.
+   - *Solusi:* Tutup Serial Monitor dan seluruh jendela Arduino IDE sepenuhnya sebelum menjalankan node `publisher_cabinet`.
+3. **Jalur Rel Pinggir Breadboard Terputus di Tengah**
+   - *Kendala:* DHT11, buzzer, dan 3 LED sempat tidak menyala karena rel biru (`GND`) dan merah (`+`) pada breadboard 830 titik terputus di tengah (~baris 30).
+   - *Solusi:* Pastikan kabel `GND` dari ESP32 berada pada **blok rel biru yang sama** dengan kabel `-` komponen (atau langsung dihubungkan ke baris pin `GND` ESP32).
+4. **LED Indikator Tidak Menyala**
+   - *Kendala:* Penggunaan resistor nilai terlalu besar (`220 kΩ`) atau polaritas kaki LED terbalik membuat arus terlalu kecil sehingga LED padam.
+   - *Solusi:* Gunakan resistor **`220 Ω – 1 kΩ`** dan pastikan kaki panjang (`+`) menuju resistor/pin ESP32 serta kaki pendek (`-`) menuju `GND`.
+5. **Logika Deteksi Pintu & Fault Sensor (`statusCode = 4`)**
+   - *Kendala:* Pembacaan gagal/timeout HC-SR04 yang awalnya diubah ke `0 cm` serta DHT yang gagal dibaca berpotensi memicu status palsu `AMAN`, dan `delay()` panjang memperlambat respons sensor.
+   - *Solusi:* Gunakan **median filter 3 sampel**, kembalikan `-1.0` saat sensor gagal baca (`statusCode = 4` / `ERROR SENSOR`), kontrol buzzer & 3 LED secara **non-blocking (`millis()`)**, dan pisahkan pembacaan `DHT22` (16-bit *signed-magnitude*) dengan jeda ketat minimal 2 detik.
