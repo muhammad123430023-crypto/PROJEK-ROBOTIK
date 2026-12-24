@@ -46,19 +46,19 @@ Sistem ini merupakan implementasi **ROS2** yang terintegrasi dengan mikrokontrol
 * Jalur kabel serial asinkron 115200 baud yang mengirim paket teks CSV ke PC/host.
 
 
-  3. **Node Publisher (`publisher_cabinet.py`)**
+3. **Node Publisher (`publisher_cabinet.py`)**
 * Node `/cabinet_publisher`; membaca port serial dan menerbitkan payload teks ke ROS2 memakai tipe `std_msgs/String`.
 
 
-  4. **`/cabinet_door_topic`**
+4.  **`/cabinet_door_topic`**
 * Topik perantara *publish-subscribe* yang memisahkan pengirim dan penerima data di jaringan ROS2.
 
 
-  5. **Node Subscriber (`subscriber_cabinet.py`)**
+5.  **Node Subscriber (`subscriber_cabinet.py`)**
 * Node `/cabinet_subscriber`; menerima pesan topik, memetakan status/anomali (termasuk *fault* `statusCode = 4`), lalu mencatat log/peringatan.
 
 
-  6. **Terminal ROS2**
+6.  **Terminal ROS2**
 * Tampilan log real-time: `[INFO] AMAN` (normal), `[WARN] PINTU` (peringatan akses/pintu), `[ERR] KRITIS` (kondisi darurat/gangguan berat).
 
 ## 📊 Tabel Indeks Status (Audio + Visual)
