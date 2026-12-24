@@ -362,6 +362,8 @@ Pastikan opsi **Nodes/Topics (active)** terpilih dan klik tombol *Refresh*, sehi
 </p>
 
 <<<<<<< HEAD
+Skema Fritzing ini menggambarkan rancangan perangkat keras **Smart Room Monitor** berbasis **ESP32 DevKit V1** yang dihubungkan ke ROS2 melalui komunikasi Serial **115200 baud**, dengan seluruh modul berbagi referensi ground pada rel **GND BERSAMA (-)** di breadboard. Mikrokontroler bertugas membaca sensor jarak ultrasonik **HC-SR04** (pin `VCC`, `TRG`, `ECH`, `GND`) dan sensor suhu-kelembapan **DHT11** (`VCC`, `DAT`, `GND`), lalu menyalakan **buzzer** serta **3 LED indikator aksesibilitas (ramah tuli)** beresistor `1kΩ` untuk status kritis (merah di `D19`), peringatan (kuning di `D21`), dan aman (hijau di `D22`). Saat perakitan fisik, perlu diperhatikan batas tegangan sinyal `ECHO` HC-SR04 terhadap GPIO ESP32—yang di dokumentasi disinggung lewat opsi *voltage divider* `1kΩ/2kΩ`—serta kecerahan LED di tegangan 3,3V. Selain itu, ada dua catatan konsistensi repositori: label **DHT11** pada skema berbeda dari rujukan **DHT22** pada bagian sebelumnya, dan di bawah gambar masih tampak sisa penanda *merge conflict* `<<<<<<< HEAD` pada `README.md`.
+
 ### 2. Output Serial Monitor Arduino IDE (`115200 baud`)
 <p align="center">
   <img src="docs/output_arduino.png" alt="Output Serial Monitor Arduino IDE" width="85%">
