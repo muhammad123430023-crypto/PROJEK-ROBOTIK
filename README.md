@@ -63,29 +63,48 @@ Pada sisi perangkat lunak, data diteruskan melalui /cabinet_publisher, dipublika
 
 ---
 
+Diagram blok **ROS2 + ESP32 Smart Room & Medicine Cabinet Monitor** menggambarkan sistem pemantauan suhu, kelembapan, dan kondisi pintu lemari obat yang mengintegrasikan perangkat keras ESP32 dengan sistem komunikasi ROS2. Sistem bekerja dengan membaca data sensor, mengirimkan informasi ke komputer, dan menampilkan status pemantauan melalui terminal ROS2.
 
-1.  **ESP32 DevKit V1 (Sensor + Buzzer + 3 LED)**
-* Mengambil data jarak (**HC-SR04**), suhu/kelembapan (**DHT22**), lalu memberi alarm suara (**Buzzer**) dan indikator visual (**3 LED**) langsung di perangkat.
+Komponen utama sistem terdiri atas:
 
+**1. ESP32 DevKit V1 (Sensor + Buzzer + 3 LED)**
 
-2. **Serial UART (`CSV • 115200`)**
-* Jalur kabel serial asinkron 115200 baud yang mengirim paket teks CSV ke PC/host.
+ESP32 berfungsi sebagai pusat kendali yang membaca data sensor dan mengaktifkan indikator sesuai kondisi sistem. Komponen yang digunakan meliputi:
 
+- **HC-SR04:** Mendeteksi perubahan posisi pintu lemari obat berdasarkan jarak.
+- **DHT22:** Mengukur suhu dan kelembapan ruangan.
+- **Buzzer:** Memberikan peringatan suara.
+- **3 LED:** Memberikan indikator visual kondisi sistem.
 
-3. **Node Publisher (`publisher_cabinet.py`)**
-* Node `/cabinet_publisher`; membaca port serial dan menerbitkan payload teks ke ROS2 memakai tipe `std_msgs/String`.
+**2. Serial UART (CSV – 115200 Baud)**
 
+Berfungsi mengirimkan data dari ESP32 ke komputer menggunakan komunikasi serial dengan format CSV dan kecepatan 115200 baud. Sistem mendukung deteksi otomatis port COM dengan fallback COM9.
 
-4.  **`/cabinet_door_topic`**
-* Topik perantara *publish-subscribe* yang memisahkan pengirim dan penerima data di jaringan ROS2.
+**3. Node Publisher (**`publisher_cabinet.py`**)**
 
+Menerima data dari ESP32 dan menerbitkannya ke topik ROS2 `/cabinet_door_topic` menggunakan tipe pesan `std_msgs/String`.
 
-5.  **Node Subscriber (`subscriber_cabinet.py`)**
-* Node `/cabinet_subscriber`; menerima pesan topik, memetakan status/anomali (termasuk *fault* `statusCode = 4`), lalu mencatat log/peringatan.
+**4. Node Subscriber (**`subscriber_cabinet.py`**)**
 
+Menerima data dari topik `/cabinet_door_topic`, kemudian membaca dan mencatat informasi kondisi sistem sebagai peringatan.
 
-6.  **Terminal ROS2**
-* Tampilan log real-time: `[INFO] AMAN` (normal), `[WARN] PINTU` (peringatan akses/pintu), `[ERR] KRITIS` (kondisi darurat/gangguan berat).
+**5. Terminal ROS2**
+
+Menampilkan hasil pemantauan dalam tiga kategori:
+
+- **INFO (AMAN):** Sistem dalam kondisi normal.
+- **WARN (PINTU):** Terdapat kondisi pintu yang memerlukan perhatian.
+- **ERR (KRITIS):** Terdapat kesalahan atau gangguan sistem.
+
+**6. Alur Kerja Sistem**
+
+1. Sensor HC-SR04 dan DHT22 membaca kondisi lingkungan dan pintu lemari obat.
+2. ESP32 memproses data serta mengaktifkan buzzer dan LED.
+3. Data dikirim melalui Serial UART menuju komputer.
+4. ROS2 Publisher meneruskan data ke `/cabinet_door_topic`.
+5. ROS2 Subscriber menerima dan mencatat informasi.
+6. Status sistem ditampilkan pada terminal ROS2.
+
 
 ## 📊 Tabel Indeks Status (Audio + Visual)
 
