@@ -1,4 +1,4 @@
-<p align="center">
+<img width="960" height="1050" alt="image" src="https://github.com/user-attachments/assets/91e8b719-85f4-4136-974f-ab2b3524de90" /><p align="center">
   <img src="docs/header.png" alt="Smart Room &amp; Medicine Cabinet Monitor Banner" width="90%">
 </p>
 
@@ -54,6 +54,21 @@ Pada sisi perangkat lunak, data diteruskan melalui /cabinet_publisher, dipublika
 - **Integrasi ROS2:** Komunikasi Serial UART (`115200 baud`, format CSV `suhu,jarak,statusCode`) dengan fitur **auto-detect port COM** (`CP210`/`CH340`, fallback `COM9`).
 
 ---
+- **Integrasi ROS2:** Komunikasi Serial UART (`115200 baud`, format CSV `suhu,jarak,statusCode`) dengan fitur **auto-detect port COM** (`CP210`/`CH340`, fallback `COM9`).
+
+---
+
+## 🔄 Diagram Alir Sistem
+
+<p align="center">
+  <img src="https://github.com" alt="Diagram Alir Sistem" width="75%">
+</p>
+
+---
+
+<p align="center">
+  <img src="docs/header.png" alt="Smart Room &amp; Medicine Cabinet Monitor Banner" width="90%">
+</p>
 
 ## 🧩 Diagram Blok Sistem
 
@@ -439,6 +454,63 @@ Skema Fritzing ini menggambarkan rancangan perangkat keras **Smart Room Monitor*
 - [`output.mp4`](output.mp4) *(upload rekaman video demo Anda ke root repo)*
 
 ---
+## **Hasil Pengerjaan Proyek**
+
+Berdasarkan perancangan dan implementasi **ROS2 + ESP32 Smart Room & Medicine Cabinet Monitoring System**, diperoleh sistem monitoring ruang rawat inap yang mengintegrasikan pemantauan suhu dan kelembapan ruangan serta sistem peringatan audio-visual. ESP32 DevKit V1 berfungsi sebagai pusat kendali yang membaca data sensor, mengaktifkan indikator, dan mengirimkan informasi ke komputer untuk dipantau menggunakan ROS2.
+
+### **1. Hasil Implementasi Perangkat Keras**
+
+Perangkat keras dirancang menggunakan ESP32 DevKit V1 dengan komponen sebagai berikut:
+
+- **HC-SR04:** Mendeteksi jarak untuk mengetahui kondisi monitoring rawat inap dengan batas deteksi 25 cm.
+- **DHT22:** Mengukur suhu dan kelembapan ruang rawat inap.
+- **Active Buzzer:** Memberikan peringatan berupa suara.
+- **Tiga LED:** Menampilkan indikator visual berwarna merah, kuning, dan hijau.
+
+### **2. Hasil Implementasi Sistem Peringatan**
+
+Sistem menghasilkan lima status kondisi berdasarkan pembacaan sensor:
+
+| Status | Kondisi          | Indikator                                                                   |
+| ------ | ---------------- | --------------------------------------------------------------------------- |
+| 0      | AMAN             | LED hijau menyala, buzzer mati                                              |
+| 1      | Pintu terbuka    | LED kuning berkedip, buzzer berbunyi                                        |
+| 2      | Suhu abnormal    | LED kuning menyala, buzzer berbunyi singkat                                 |
+| 3      | Kondisi kritis   | LED merah berkedip, buzzer berbunyi cepat                                   |
+| 4      | Kesalahan sensor | LED merah dan kuning berkedip bergantian, buzzer memberikan tanda kesalahan |
+
+Penggunaan buzzer dan tiga LED menghasilkan sistem peringatan multimodal berbasis audio-visual yang turut mempertimbangkan aksesibilitas bagi penyandang tuli.
+
+### **3. Hasil Implementasi Komunikasi ESP32 dan ROS2**
+
+Komunikasi ESP32 dengan komputer menggunakan Serial UART dengan kecepatan 115200 baud dan format data CSV yang terdiri atas suhu, jarak, dan kode status (`suhu,jarak,statusCode`). Program Publisher juga dilengkapi fitur deteksi otomatis port COM untuk mengenali koneksi ESP32.
+
+### **4. Hasil Implementasi ROS2**
+
+Integrasi ROS2 menggunakan dua node utama:
+
+- **Publisher (**`publisher_cabinet`**):** Membaca data serial dari ESP32 dan menerbitkannya ke topik `/cabinet_door_topic`.
+- **Subscriber (**`subscriber_cabinet`**):** Menerima data dari topik tersebut dan menampilkan informasi kondisi sistem pada terminal.
+
+Hubungan komunikasi kedua node dapat ditampilkan menggunakan `rqt_graph` dengan alur:
+
+`/cabinet_publisher` → `/cabinet_door_topic` → `/cabinet_subscriber`
+
+### **5. Hasil Akhir Sistem**
+
+Hasil akhir proyek berupa rancangan sistem monitoring terintegrasi dengan kemampuan:
+
+1. Memantau suhu dan kelembapan ruang rawat inap.
+2. Mendeteksi kondisi pintu lemari obat menggunakan HC-SR04.
+3. Memberikan peringatan audio-visual melalui buzzer dan LED.
+4. Mengirimkan data sensor dari ESP32 menuju komputer.
+5. Menampilkan informasi pemantauan melalui ROS2 Publisher dan Subscriber.
+6. Mendeteksi kesalahan pembacaan sensor menggunakan mekanisme *fault-aware* (`statusCode = 4`).
+
+
+
+
+
 
 ## 🚧 KENDALA & SOLUSI (TROUBLESHOOTING)
 
@@ -459,11 +531,11 @@ Skema Fritzing ini menggambarkan rancangan perangkat keras **Smart Room Monitor*
    - *Solusi:* Gunakan **median filter 3 sampel**, kembalikan `-1.0` saat sensor gagal baca (`statusCode = 4` / `ERROR SENSOR`), kontrol buzzer & 3 LED secara **non-blocking (`millis()`)**, dan pisahkan pembacaan `DHT22` (16-bit *signed-magnitude*) dengan jeda ketat minimal 2 detik.
 
 **Kesimpulan**
-1. Sistem berhasil dirancang untuk memantau suhu dan kelembapan ruang rawat inap serta kondisi pintu lemari obat menggunakan ESP32 dan sensor.
+1. Sistem berhasil dirancang untuk memantau suhu dan kelembapan ruang rawat inap menggunakan ESP32 dan sensor.
 2. Sistem menggunakan buzzer dan tiga LED sebagai peringatan multimodal berbasis audio-visual yang ramah bagi penyandang tuli.
 3. Integrasi ROS2 memungkinkan data sensor dikirim dan dipantau melalui mekanisme Publisher dan Subscriber.
 4. Sistem memiliki lima status, yaitu AMAN, pintu terbuka, suhu abnormal, kritis, dan error sensor.
-5. Secara keseluruhan, sistem ini dirancang untuk membantu petugas rumah sakit memantau kondisi ruang rawat inap dan penyimpanan obat serta memberikan peringatan ketika terjadi kondisi yang memerlukan perhatian.
+5. Secara keseluruhan, sistem ini dirancang untuk membantu petugas rumah sakit memantau kondisi ruang rawat inap serta memberikan peringatan ketika terjadi kondisi yang memerlukan perhatian.
 
 **Referensi**
 
