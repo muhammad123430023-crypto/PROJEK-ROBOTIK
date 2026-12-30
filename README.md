@@ -448,7 +448,14 @@ Skema Fritzing ini menggambarkan rancangan perangkat keras **Smart Room Monitor*
 </p>
 
 ### 5. Video Demo Sistem
-- [`output.mp4`](output.mp4) *(upload rekaman video demo Anda ke root repo)*
+
+**Link Video Demonstrasi**
+
+[![Video Demonstrasi Smart Room & Medicine Cabinet Monitor](https://img.youtube.com/vi/i_h8n9YRCjQ/hqdefault.jpg)](https://www.youtube.com/watch?v=i_h8n9YRCjQ)
+
+**Tonton Video Demonstrasi:**
+
+[Klik di sini untuk menonton video di YouTube](https://www.youtube.com/watch?v=i_h8n9YRCjQ)
 
 ---
 ## **Hasil Pengerjaan Proyek**
